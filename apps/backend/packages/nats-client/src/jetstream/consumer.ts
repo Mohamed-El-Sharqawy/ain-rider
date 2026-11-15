@@ -113,13 +113,27 @@ export abstract class JetStreamConsumer {
    */
   private async ensureStream(): Promise<void> {
     const jsm = await this.nc.jetstreamManager();
+    let exists = true;
     try {
       await jsm.streams.info(this.config.streamName);
+    } catch (infoError: any) {
+      // Only a missing stream may fall through to auto-creation. Anything
+      // else (auth, timeout) must surface instead of being misread as absent.
+      const notFound =
+        infoError?.api_error?.err_code === 10059 ||
+        String(infoError?.message).includes("stream not found");
+      if (!notFound) throw infoError;
+      exists = false;
+    }
+    if (exists) {
       console.log(
         `[${this.config.consumerName}] Stream ${this.config.streamName} exists`,
       );
+      // Kept outside the info() try: a failed subject update (e.g. the subject
+      // is owned by another stream) used to be misread as "stream not found",
+      // which then failed with the misleading "stream name already in use".
       await this.addFilterSubjectIfMissing(jsm);
-    } catch {
+    } else {
       console.warn(
         `[${this.config.consumerName}] Stream ${this.config.streamName} not found. ` +
           `Streams should be created via StreamManager at deployment time. ` +

@@ -41,7 +41,7 @@ const CONSUMER_CONFIGS: ConsumerConfig[] = [
   
   // Payment service consumers
   {
-    stream: 'AIN_RIDER_FINANCIAL',
+    stream: 'AIN_RIDER_OPS',
     name: 'trip-completed-consumer',
     filterSubject: 'ain_rider.trip_completed',
     maxDeliver: 3,
@@ -51,7 +51,7 @@ const CONSUMER_CONFIGS: ConsumerConfig[] = [
   
   // WebSocket server consumers (low latency, no retry)
   {
-    stream: 'AIN_RIDER_OPS',
+    stream: 'AIN_RIDER_LOCATION',
     name: 'ws-location-consumer',
     filterSubject: 'ain_rider.location_update',
     maxDeliver: 1,

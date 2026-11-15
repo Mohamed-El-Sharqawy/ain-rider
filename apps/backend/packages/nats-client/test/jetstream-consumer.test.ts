@@ -334,6 +334,35 @@ describe("JetStreamConsumer (integration)", () => {
     expect(updates).toEqual([["w10.race.existing.>", config.filterSubject]]);
   });
 
+  test("ensureStream surfaces a subject-overlap failure on an existing stream instead of re-adding it", async () => {
+    // Regression: the overlap error from addFilterSubjectIfMissing was caught
+    // as "stream not found", so streams.add() ran and NATS answered with the
+    // misleading "stream name already in use with a different configuration".
+    const { consumer } = makeConsumer(nc, {});
+    const ensureStream = (
+      consumer as unknown as { ensureStream: () => Promise<void> }
+    ).ensureStream.bind(consumer);
+
+    let addCalls = 0;
+    const fakeJsm = {
+      streams: {
+        info: async () => ({ config: { subjects: ["w10.other.subject"] } }),
+        add: async () => {
+          addCalls += 1;
+        },
+        update: async () => {
+          throw new Error("subjects overlap with an existing stream");
+        },
+      },
+    };
+    Object.assign(consumer, {
+      nc: { jetstreamManager: async () => fakeJsm },
+    });
+
+    await expect(ensureStream()).rejects.toThrow("subjects overlap");
+    expect(addCalls).toBe(0);
+  });
+
   test("retries with nak before maxDeliver, then succeeds", async () => {
     const { consumer, config } = makeConsumer(nc, { maxDeliver: 3 });
     createdStreams.push(config.streamName);

@@ -34,7 +34,7 @@ const consumers: JetStreamConsumer[] = [];
 class LocationUpdateConsumer extends JetStreamConsumer {
   constructor(nc: NatsConnection, idempotency: IdempotencyService) {
     super(nc, {
-      streamName: 'AIN_RIDER_OPS',
+      streamName: 'AIN_RIDER_LOCATION',
       consumerName: 'websocket-server-location',
       serviceName: 'websocket-server',
       filterSubject: NATS_SUBJECTS.LOCATION_UPDATE,
