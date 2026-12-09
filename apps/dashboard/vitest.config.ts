@@ -2,6 +2,9 @@ import { configDefaults, defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 
 export default defineConfig({
+  // Tests must not read a developer's local .env (e.g. VITE_WS_URL pointing at
+  // a running websocket-server); CI has none, so local runs must match it.
+  envDir: false,
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

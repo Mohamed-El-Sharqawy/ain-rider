@@ -363,6 +363,32 @@ describe("JetStreamConsumer (integration)", () => {
     expect(addCalls).toBe(0);
   });
 
+  test("ensureStream rethrows a non-overlap failure while auto-creating a missing stream", async () => {
+    const { consumer } = makeConsumer(nc, {});
+    const ensureStream = (
+      consumer as unknown as { ensureStream: () => Promise<void> }
+    ).ensureStream.bind(consumer);
+
+    const fakeJsm = {
+      streams: {
+        info: async () => {
+          throw Object.assign(new Error("not here"), {
+            api_error: { err_code: 10059 },
+          });
+        },
+        add: async () => {
+          throw new Error("insufficient resources");
+        },
+        update: async () => undefined,
+      },
+    };
+    Object.assign(consumer, {
+      nc: { jetstreamManager: async () => fakeJsm },
+    });
+
+    await expect(ensureStream()).rejects.toThrow("insufficient resources");
+  });
+
   test("retries with nak before maxDeliver, then succeeds", async () => {
     const { consumer, config } = makeConsumer(nc, { maxDeliver: 3 });
     createdStreams.push(config.streamName);
