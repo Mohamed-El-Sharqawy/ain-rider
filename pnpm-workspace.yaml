@@ -6,9 +6,19 @@ packages:
   - apps/mobile
 
 onlyBuiltDependencies:
-  - '@nestjs/core'
-  - '@prisma/engines'
-  - '@swc/core'
+  - "@nestjs/core"
+  - "@prisma/engines"
+  - "@swc/core"
   - bcrypt
   - esbuild
   - prisma
+
+# deps whose install scripts are not needed (telemetry / optional version checks)
+ignoredBuiltDependencies:
+  - "@firebase/util"
+  - "@scarf/scarf"
+  - protobufjs
+
+overrides:
+  react: 19.1.0
+  react-dom: 19.1.0

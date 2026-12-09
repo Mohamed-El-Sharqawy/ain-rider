@@ -1,41 +1,41 @@
 #!/usr/bin/env node
 /**
  * Generate Prisma clients for all services.
- * 
+ *
  * Includes multi-schema generation for services like admin-service.
  */
 
-import { execSync } from 'child_process';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { execSync } from "child_process";
+import path from "path";
+import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(__dirname, '..');
+const root = path.resolve(__dirname, "..");
 
 const services = [
-  { 
-    name: '@ain-rider/auth-service',    
-    dir: 'apps/nest/auth-service',
-    commands: ['npx prisma generate']
+  {
+    name: "@ain-rider/auth-service",
+    dir: "apps/nest/auth-service",
+    commands: ["pnpm exec prisma generate"],
   },
-  { 
-    name: '@ain-rider/admin-service',   
-    dir: 'apps/nest/admin-service',
+  {
+    name: "@ain-rider/admin-service",
+    dir: "apps/nest/admin-service",
     commands: [
-      'npx prisma generate',
-      // 'npx prisma generate --schema=prisma/trip-schema.prisma',
-      // 'npx prisma generate --schema=prisma/auth-schema.prisma'
-    ]
+      "pnpm exec prisma generate",
+      // 'pnpm exec prisma generate --schema=prisma/trip-schema.prisma',
+      // 'pnpm exec prisma generate --schema=prisma/auth-schema.prisma'
+    ],
   },
-  { 
-    name: '@ain-rider/trip-service',    
-    dir: 'apps/nest/trip-service',
-    commands: ['npx prisma generate']
+  {
+    name: "@ain-rider/trip-service",
+    dir: "apps/nest/trip-service",
+    commands: ["pnpm exec prisma generate"],
   },
-  { 
-    name: '@ain-rider/payment-service', 
-    dir: 'apps/nest/payment-service',
-    commands: ['npx prisma generate']
+  {
+    name: "@ain-rider/payment-service",
+    dir: "apps/nest/payment-service",
+    commands: ["pnpm exec prisma generate"],
   },
 ];
 
@@ -49,7 +49,7 @@ if (targets.length === 0) {
   process.exit(1);
 }
 
-console.log('🔄 Generating Prisma clients...\n');
+console.log("🔄 Generating Prisma clients...\n");
 
 let hasError = false;
 
@@ -59,7 +59,7 @@ for (const svc of targets) {
     try {
       execSync(cmd, {
         cwd: path.join(root, svc.dir),
-        stdio: 'inherit',
+        stdio: "inherit",
       });
     } catch {
       console.error(`❌ ${svc.name} — failed on command: ${cmd}\n`);
@@ -70,4 +70,4 @@ for (const svc of targets) {
 }
 
 if (hasError) process.exit(1);
-console.log('✅ All Prisma clients generated.');
+console.log("✅ All Prisma clients generated.");

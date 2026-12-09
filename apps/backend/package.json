@@ -6,7 +6,6 @@
   "scripts": {
     "build:packages": "node scripts/build-packages.mjs",
     "build:apps": "node scripts/build.mjs",
-    "postinstall": "pnpm prisma:generate",
     "clean": "node scripts/clean.mjs",
     "clean:all": "node scripts/clean.mjs",
     "create:nats": "node scripts/create-nats.mjs",
