@@ -30,10 +30,10 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 CREATE TABLE IF NOT EXISTS driver_locations (
   id          BIGSERIAL,
-  driver_id   VARCHAR(255)      NOT NULL,
+  driver_id   TEXT              NOT NULL,
   latitude    DOUBLE PRECISION  NOT NULL,
   longitude   DOUBLE PRECISION  NOT NULL,
-  h3_index    VARCHAR(20)       NOT NULL,
+  h3_index    TEXT              NOT NULL,
   heading     DOUBLE PRECISION,
   speed       DOUBLE PRECISION,
   recorded_at TIMESTAMPTZ       NOT NULL DEFAULT NOW(),

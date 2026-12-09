@@ -45,8 +45,8 @@ const DEFAULTS: Record<string, string> = {
   NATS_JS_TIMEOUT_MS: "30000",
   MINIO_ENDPOINT: "localhost",
   MINIO_PORT: "9000",
-  MINIO_ACCESS_KEY: "minioadmin",
-  MINIO_SECRET_KEY: "minioadmin",
+  MINIO_ACCESS_KEY: "ainrider",
+  MINIO_SECRET_KEY: "ainrider-dev-secret",
   MINIO_BUCKET: "ain-rider-test",
   MINIO_REGION: "us-east-1",
 };

@@ -120,13 +120,13 @@ Comprehensive technical documentation of the entire backend system.
 
 ### Request Flow Summary
 
-| Client Request | Entry Point | Processing | Response |
-|----------------|-------------|------------|----------|
-| Login/Register | API Gateway | auth-service | JWT in cookie |
-| Create Trip | API Gateway | trip-service → NATS → match-service | Trip ID |
-| Location Update | API Gateway | location-service → Redis → NATS → WS | Success |
-| Real-time Events | WebSocket Server | NATS subscription | Push to client |
-| Admin Commands | API Gateway | admin-service → NATS request-reply | Result |
+| Client Request   | Entry Point      | Processing                           | Response       |
+| ---------------- | ---------------- | ------------------------------------ | -------------- |
+| Login/Register   | API Gateway      | auth-service                         | JWT in cookie  |
+| Create Trip      | API Gateway      | trip-service → NATS → match-service  | Trip ID        |
+| Location Update  | API Gateway      | location-service → Redis → NATS → WS | Success        |
+| Real-time Events | WebSocket Server | NATS subscription                    | Push to client |
+| Admin Commands   | API Gateway      | admin-service → NATS request-reply   | Result         |
 
 ---
 
@@ -134,29 +134,29 @@ Comprehensive technical documentation of the entire backend system.
 
 ### Runtimes & Frameworks
 
-| Component | Technology | Version | Purpose |
-|-----------|------------|---------|---------|
-| Runtime (Elysia) | Bun | Latest | High-throughput services |
-| Runtime (NestJS) | Node.js | 20+ | Business logic services |
-| Web Framework | ElysiaJS | Latest | API Gateway, Location, Match, WS |
-| Web Framework | NestJS | Latest | Auth, Trip, Payment, Admin |
-| ORM | Prisma | Latest | Database access |
-| Database | PostgreSQL + TimescaleDB | 17 | Persistent storage |
-| Cache | Redis Cluster | 7.4 | Fast shared state |
-| Message Broker | NATS JetStream | 2.10 | Async event streaming |
-| Object Storage | MinIO | Latest | S3-compatible storage |
+| Component        | Technology               | Version | Purpose                          |
+| ---------------- | ------------------------ | ------- | -------------------------------- |
+| Runtime (Elysia) | Bun                      | Latest  | High-throughput services         |
+| Runtime (NestJS) | Node.js                  | 20+     | Business logic services          |
+| Web Framework    | ElysiaJS                 | Latest  | API Gateway, Location, Match, WS |
+| Web Framework    | NestJS                   | Latest  | Auth, Trip, Payment, Admin       |
+| ORM              | Prisma                   | Latest  | Database access                  |
+| Database         | PostgreSQL + TimescaleDB | 17      | Persistent storage               |
+| Cache            | Redis Cluster            | 7.4     | Fast shared state                |
+| Message Broker   | NATS JetStream           | 2.10    | Async event streaming            |
+| Object Storage   | MinIO                    | Latest  | S3-compatible storage            |
 
 ### Key Libraries
 
-| Library | Usage |
-|---------|-------|
-| `h3-js` | Geospatial hexagonal indexing |
-| `ioredis` | Redis cluster client |
-| `nats` | NATS client library |
-| `bcrypt` | Password hashing |
-| `@nestjs/jwt` | JWT token generation |
-| `prom-client` | Prometheus metrics |
-| `elysia-rate-limit` | Request rate limiting |
+| Library             | Usage                         |
+| ------------------- | ----------------------------- |
+| `h3-js`             | Geospatial hexagonal indexing |
+| `ioredis`           | Redis cluster client          |
+| `nats`              | NATS client library           |
+| `bcrypt`            | Password hashing              |
+| `@nestjs/jwt`       | JWT token generation          |
+| `prom-client`       | Prometheus metrics            |
+| `elysia-rate-limit` | Request rate limiting         |
 
 ---
 
@@ -168,7 +168,7 @@ Comprehensive technical documentation of the entire backend system.
 # From docker-compose.yml analysis
 
 Services:
-  postgres:                    # TimescaleDB HA
+  postgres: # TimescaleDB HA
     image: timescale/timescaledb-ha:pg17-all-amd64
     port: 5433 (external) → 5432 (internal)
     databases:
@@ -178,18 +178,18 @@ Services:
       - ainrider_payment
       - ainrider_location
 
-  pgbouncer-auth:              # Connection pooler
+  pgbouncer-auth: # Connection pooler
     port: 5434 → postgres:5432/ainrider_auth
     pool_mode: transaction
     max_client_conn: 500
     default_pool_size: 20
 
-  pgbouncer-admin:             # port: 5435
-  pgbouncer-trip:              # port: 5436
-  pgbouncer-payment:           # port: 5437
-  pgbouncer-location:          # port: 5438
+  pgbouncer-admin: # port: 5435
+  pgbouncer-trip: # port: 5436
+  pgbouncer-payment: # port: 5437
+  pgbouncer-location: # port: 5438
 
-  redis-1 to redis-6:          # Redis Cluster
+  redis-1 to redis-6: # Redis Cluster
     image: redis:7.4-alpine
     cluster-enabled: yes
     cluster-replicas: 1
@@ -201,14 +201,14 @@ Services:
       - redis-5: 6383, 16383
       - redis-6: 6384, 16384
 
-  nats:                        # NATS JetStream
+  nats: # NATS JetStream
     image: nats:2.10-alpine
     ports:
       - 4222 (client)
       - 8222 (monitoring)
     command: -js -m 8222
 
-  minio:                       # Object Storage
+  minio: # Object Storage
     image: minio/minio:RELEASE.2025-02-28T09-55-16Z
     ports:
       - 9000 (API)
@@ -244,16 +244,16 @@ Services:
 
 ### Service Matrix
 
-| Service | Framework | Port | Database | NATS Role | Redis | Public |
-|---------|-----------|------|----------|-----------|-------|--------|
-| api-gateway | Elysia | 3000 | - | - | Rate limit | Yes |
-| websocket-server | Elysia | 3001 | - | Consumer | - | Yes |
-| location-service | Elysia | 3002 | TimescaleDB | Publisher | H3 index | No |
-| match-service | Elysia | 3003 | - | Pub/Sub | Driver pool | No |
-| auth-service | NestJS | 4000 | ainrider_auth | Publisher | - | No |
-| trip-service | NestJS | 4001 | ainrider_trip | Publisher | - | No |
-| payment-service | NestJS | 4002 | ainrider_payment | Publisher | - | No |
-| admin-service | NestJS | 4003 | Multi-DB | Requester | - | Admin only |
+| Service          | Framework | Port | Database         | NATS Role | Redis       | Public     |
+| ---------------- | --------- | ---- | ---------------- | --------- | ----------- | ---------- |
+| api-gateway      | Elysia    | 3000 | -                | -         | Rate limit  | Yes        |
+| websocket-server | Elysia    | 3001 | -                | Consumer  | -           | Yes        |
+| location-service | Elysia    | 3002 | TimescaleDB      | Publisher | H3 index    | No         |
+| match-service    | Elysia    | 3003 | -                | Pub/Sub   | Driver pool | No         |
+| auth-service     | NestJS    | 4000 | ainrider_auth    | Publisher | -           | No         |
+| trip-service     | NestJS    | 4001 | ainrider_trip    | Publisher | -           | No         |
+| payment-service  | NestJS    | 4002 | ainrider_payment | Publisher | -           | No         |
+| admin-service    | NestJS    | 4003 | Multi-DB         | Requester | -           | Admin only |
 
 ### Elysia Services Structure
 
@@ -324,41 +324,41 @@ Ack Policy: Explicit            // Consumer must acknowledge
 
 export const NATS_SUBJECTS = {
   // User lifecycle
-  USER_CREATED: 'ain_rider.user_created',
-  USER_UPDATED: 'ain_rider.user_updated',
-  USER_STATUS_CHANGED: 'ain_rider.user_status_changed',
-  USER_DELETED: 'ain_rider.user_deleted',
+  USER_CREATED: "ain_rider.user_created",
+  USER_UPDATED: "ain_rider.user_updated",
+  USER_STATUS_CHANGED: "ain_rider.user_status_changed",
+  USER_DELETED: "ain_rider.user_deleted",
 
   // Location & Trip
-  LOCATION_UPDATE: 'ain_rider.location_update',
-  TRIP_REQUESTED: 'ain_rider.trip_requested',
-  TRIP_MATCHED: 'ain_rider.trip_matched',
-  TRIP_STARTED: 'ain_rider.trip_started',
-  TRIP_COMPLETED: 'ain_rider.trip_completed',
-  TRIP_CANCELLED: 'ain_rider.trip_cancelled',
+  LOCATION_UPDATE: "ain_rider.location_update",
+  TRIP_REQUESTED: "ain_rider.trip_requested",
+  TRIP_MATCHED: "ain_rider.trip_matched",
+  TRIP_STARTED: "ain_rider.trip_started",
+  TRIP_COMPLETED: "ain_rider.trip_completed",
+  TRIP_CANCELLED: "ain_rider.trip_cancelled",
 
   // Driver
-  DRIVER_STATUS_CHANGED: 'ain_rider.driver_status_changed',
+  DRIVER_STATUS_CHANGED: "ain_rider.driver_status_changed",
 
   // Payment
-  PAYMENT_PROCESSED: 'ain_rider.payment_processed',
-  WALLET_UPDATED: 'ain_rider.wallet_updated',
-  WITHDRAWAL_REQUESTED: 'ain_rider.withdrawal_requested',
-  WITHDRAWAL_PROCESSED: 'ain_rider.withdrawal_processed',
+  PAYMENT_PROCESSED: "ain_rider.payment_processed",
+  WALLET_UPDATED: "ain_rider.wallet_updated",
+  WITHDRAWAL_REQUESTED: "ain_rider.withdrawal_requested",
+  WITHDRAWAL_PROCESSED: "ain_rider.withdrawal_processed",
 
   // Safety
-  SOS_CREATED: 'ain_rider.sos_created',
-  SOS_RESOLVED: 'ain_rider.sos_resolved',
+  SOS_CREATED: "ain_rider.sos_created",
+  SOS_RESOLVED: "ain_rider.sos_resolved",
 
   // Support
-  COMPLAINT_CREATED: 'ain_rider.complaint_created',
-  COMPLAINT_UPDATED: 'ain_rider.complaint_updated',
+  COMPLAINT_CREATED: "ain_rider.complaint_created",
+  COMPLAINT_UPDATED: "ain_rider.complaint_updated",
 
   // Notification
-  NOTIFICATION_SENT: 'ain_rider.notification_sent',
+  NOTIFICATION_SENT: "ain_rider.notification_sent",
 
   // Promo
-  PROMO_USED: 'ain_rider.promo_used',
+  PROMO_USED: "ain_rider.promo_used",
 } as const;
 ```
 
@@ -367,19 +367,19 @@ export const NATS_SUBJECTS = {
 ```typescript
 export const NATS_REQUESTS = {
   // Trip commands (admin-service → trip-service)
-  TRIP_CREATE: 'trip.create.request',
-  TRIP_CANCEL: 'trip.cancel.request',
-  TRIP_ASSIGN_DRIVER: 'trip.assign_driver.request',
-  TRIP_UPDATE_STATUS: 'trip.update_status.request',
+  TRIP_CREATE: "trip.create.request",
+  TRIP_CANCEL: "trip.cancel.request",
+  TRIP_ASSIGN_DRIVER: "trip.assign_driver.request",
+  TRIP_UPDATE_STATUS: "trip.update_status.request",
 
   // Payment commands (admin-service → payment-service)
-  PAYMENT_REFUND: 'payment.refund.request',
-  PAYMENT_ADJUST: 'payment.adjust.request',
+  PAYMENT_REFUND: "payment.refund.request",
+  PAYMENT_ADJUST: "payment.adjust.request",
 
   // User commands (admin-service → auth-service)
-  USER_SUSPEND: 'user.suspend.request',
-  USER_ACTIVATE: 'user.activate.request',
-  USER_UPDATE: 'user.update.request',
+  USER_SUSPEND: "user.suspend.request",
+  USER_ACTIVATE: "user.activate.request",
+  USER_UPDATE: "user.update.request",
 } as const;
 ```
 
@@ -446,7 +446,7 @@ export class NatsPublisher {
   }
 
   async publishBatch(events: NatsEvent[]): Promise<void> {
-    await Promise.all(events.map(e => this.publish(e)));
+    await Promise.all(events.map((e) => this.publish(e)));
   }
 }
 ```
@@ -457,18 +457,21 @@ export class NatsPublisher {
 // From packages/nats-client/src/consumer.ts
 
 export class NatsConsumer {
-  async subscribe<T>(subject: string, handler: MessageHandler<T>): Promise<void> {
+  async subscribe<T>(
+    subject: string,
+    handler: MessageHandler<T>,
+  ): Promise<void> {
     // 1. Ensure stream exists (creates if not)
-    await this.ensureStream('AIN_RIDER', [subject]);
+    await this.ensureStream("AIN_RIDER", [subject]);
 
     // 2. Ensure consumer exists (creates durable consumer)
-    await this.ensureConsumer('AIN_RIDER', consumerName, subject);
+    await this.ensureConsumer("AIN_RIDER", consumerName, subject);
 
     // 3. Consume messages
     for await (const msg of messages) {
       const data = JSON.parse(new TextDecoder().decode(msg.data));
       await handler(data, msg);
-      msg.ack();  // Explicit acknowledgment
+      msg.ack(); // Explicit acknowledgment
     }
   }
 }
@@ -487,15 +490,15 @@ export function createRedisCluster(config: RedisClusterConfig): Cluster {
   const options: ClusterOptions = {
     natMap: {
       // Development NAT mapping
-      'ain-rider-redis-1:6379': { host: '127.0.0.1', port: 6379 },
-      'ain-rider-redis-2:6379': { host: '127.0.0.1', port: 6380 },
-      'ain-rider-redis-3:6379': { host: '127.0.0.1', port: 6381 },
-      'ain-rider-redis-4:6379': { host: '127.0.0.1', port: 6382 },
-      'ain-rider-redis-5:6379': { host: '127.0.0.1', port: 6383 },
-      'ain-rider-redis-6:6379': { host: '127.0.0.1', port: 6384 },
+      "ain-rider-redis-1:6379": { host: "127.0.0.1", port: 6379 },
+      "ain-rider-redis-2:6379": { host: "127.0.0.1", port: 6380 },
+      "ain-rider-redis-3:6379": { host: "127.0.0.1", port: 6381 },
+      "ain-rider-redis-4:6379": { host: "127.0.0.1", port: 6382 },
+      "ain-rider-redis-5:6379": { host: "127.0.0.1", port: 6383 },
+      "ain-rider-redis-6:6379": { host: "127.0.0.1", port: 6384 },
     },
     redisOptions: {
-      keyPrefix: config.keyPrefix,  // Service-specific prefix
+      keyPrefix: config.keyPrefix, // Service-specific prefix
       maxRetriesPerRequest: 3,
     },
     clusterRetryStrategy: (times) => Math.min(100 + times * 100, 2000),
@@ -507,13 +510,13 @@ export function createRedisCluster(config: RedisClusterConfig): Cluster {
 
 ### Key Patterns by Service
 
-| Service | Prefix | Key Pattern | Purpose | TTL |
-|---------|--------|-------------|---------|-----|
-| location-service | `location:` | `driver:location:{driverId}` | Current GPS position | 5 min |
-| location-service | `location:` | `h3:drivers:{h3Index}` | Drivers in H3 cell | 5 min |
-| match-service | `match:` | `h3:cell:{h3Index}` | Available drivers per cell | 5 min |
-| match-service | `match:` | `driver:available:{driverId}` | Driver availability record | 5 min |
-| api-gateway | `api-gateway:` | `{ip}:ratelimit` | Request count per IP | 1 min |
+| Service          | Prefix         | Key Pattern                   | Purpose                    | TTL   |
+| ---------------- | -------------- | ----------------------------- | -------------------------- | ----- |
+| location-service | `location:`    | `driver:location:{driverId}`  | Current GPS position       | 5 min |
+| location-service | `location:`    | `h3:drivers:{h3Index}`        | Drivers in H3 cell         | 5 min |
+| match-service    | `match:`       | `h3:cell:{h3Index}`           | Available drivers per cell | 5 min |
+| match-service    | `match:`       | `driver:available:{driverId}` | Driver availability record | 5 min |
+| api-gateway      | `api-gateway:` | `{ip}:ratelimit`              | Request count per IP       | 1 min |
 
 ### Cache Wrapper
 
@@ -552,7 +555,11 @@ if (prevLocation?.h3Index && prevLocation.h3Index !== h3Index) {
   pipeline.srem(`h3:drivers:${prevLocation.h3Index}`, driverId);
 }
 pipeline.sadd(`h3:drivers:${h3Index}`, driverId);
-pipeline.setex(`driver:location:${driverId}`, 300, JSON.stringify(locationUpdate));
+pipeline.setex(
+  `driver:location:${driverId}`,
+  300,
+  JSON.stringify(locationUpdate),
+);
 await pipeline.exec();
 ```
 
@@ -721,13 +728,13 @@ CREATE INDEX idx_driver_locations_h3 ON driver_locations(h3_index, recorded_at);
 const app = new Elysia()
   .use(cookie())
   .use(cors({ credentials: true }))
-  .use(swagger({ title: '911 Ain Rider API Gateway' }))
+  .use(swagger({ title: "911 Ain Rider API Gateway" }))
   .use(rateLimit({ duration: 60_000, max: 100 }))
-  .use(health)      // GET /health, /ready
-  .use(metrics)     // GET /metrics
-  .use(auth)        // /auth/*
-  .use(trips)       // /trips/*
-  .use(admin)       // /admin/*
+  .use(health) // GET /health, /ready
+  .use(metrics) // GET /metrics
+  .use(auth) // /auth/*
+  .use(trips) // /trips/*
+  .use(admin) // /admin/*
   .listen(3000);
 ```
 
@@ -929,12 +936,12 @@ export abstract class ConnectionStore {
 
 ### Channel Types
 
-| Channel | ID Format | Receives Events |
-|---------|-----------|-----------------|
-| `trip` | `{tripId}:rider` | `trip_matched`, `trip_started`, `trip_completed`, `driver_location_update` |
-| `driver` | `{driverId}` | `trip_assigned`, `location_update`, `trip_started`, `trip_completed` |
-| `user` | `{userId}` | `notification` |
-| `support` | `all` | `sos_alert` |
+| Channel   | ID Format        | Receives Events                                                            |
+| --------- | ---------------- | -------------------------------------------------------------------------- |
+| `trip`    | `{tripId}:rider` | `trip_matched`, `trip_started`, `trip_completed`, `driver_location_update` |
+| `driver`  | `{driverId}`     | `trip_assigned`, `location_update`, `trip_started`, `trip_completed`       |
+| `user`    | `{userId}`       | `notification`                                                             |
+| `support` | `all`            | `sos_alert`                                                                |
 
 ### NATS to WebSocket Mapping
 
@@ -943,36 +950,60 @@ export abstract class ConnectionStore {
 
 // LOCATION_UPDATE
 consumer.subscribe(LOCATION_UPDATE, (data) => {
-  ConnectionStore.send(`driver:${data.driverId}`, { type: 'location_update', data });
-  ConnectionStore.send(`trip:${data.driverId}:rider`, { type: 'driver_location_update', data });
+  ConnectionStore.send(`driver:${data.driverId}`, {
+    type: "location_update",
+    data,
+  });
+  ConnectionStore.send(`trip:${data.driverId}:rider`, {
+    type: "driver_location_update",
+    data,
+  });
 });
 
 // TRIP_MATCHED
 consumer.subscribe(TRIP_MATCHED, (data) => {
-  ConnectionStore.send(`trip:${data.tripId}:rider`, { type: 'trip_matched', data });
-  ConnectionStore.send(`driver:${data.driverId}`, { type: 'trip_assigned', data });
+  ConnectionStore.send(`trip:${data.tripId}:rider`, {
+    type: "trip_matched",
+    data,
+  });
+  ConnectionStore.send(`driver:${data.driverId}`, {
+    type: "trip_assigned",
+    data,
+  });
 });
 
 // TRIP_STARTED
 consumer.subscribe(TRIP_STARTED, (data) => {
-  ConnectionStore.send(`trip:${data.tripId}:rider`, { type: 'trip_started', data });
-  ConnectionStore.send(`driver:${data.driverId}`, { type: 'trip_started', data });
+  ConnectionStore.send(`trip:${data.tripId}:rider`, {
+    type: "trip_started",
+    data,
+  });
+  ConnectionStore.send(`driver:${data.driverId}`, {
+    type: "trip_started",
+    data,
+  });
 });
 
 // TRIP_COMPLETED
 consumer.subscribe(TRIP_COMPLETED, (data) => {
-  ConnectionStore.send(`trip:${data.tripId}:rider`, { type: 'trip_completed', data });
-  ConnectionStore.send(`driver:${data.driverId}`, { type: 'trip_completed', data });
+  ConnectionStore.send(`trip:${data.tripId}:rider`, {
+    type: "trip_completed",
+    data,
+  });
+  ConnectionStore.send(`driver:${data.driverId}`, {
+    type: "trip_completed",
+    data,
+  });
 });
 
 // NOTIFICATION_SENT
 consumer.subscribe(NOTIFICATION_SENT, (data) => {
-  ConnectionStore.send(`user:${data.userId}`, { type: 'notification', data });
+  ConnectionStore.send(`user:${data.userId}`, { type: "notification", data });
 });
 
 // SOS_CREATED
 consumer.subscribe(SOS_CREATED, (data) => {
-  ConnectionStore.send(`support:all`, { type: 'sos_alert', data });
+  ConnectionStore.send(`support:all`, { type: "sos_alert", data });
 });
 ```
 
@@ -1002,11 +1033,11 @@ const H3_RESOLUTION_DISPATCH = 9;
 
 ### Resolution Reference
 
-| Resolution | Cell Area | Cell Edge | Use Case |
-|------------|-----------|-----------|----------|
-| 9 | ~0.1 km² | ~500m | Driver dispatch |
-| 10 | ~0.03 km² | ~250m | Precise pickup |
-| 11 | ~0.01 km² | ~120m | Walking navigation |
+| Resolution | Cell Area | Cell Edge | Use Case           |
+| ---------- | --------- | --------- | ------------------ |
+| 9          | ~0.1 km²  | ~500m     | Driver dispatch    |
+| 10         | ~0.03 km² | ~250m     | Precise pickup     |
+| 11         | ~0.01 km² | ~120m     | Walking navigation |
 
 ### Location Service H3 Operations
 
@@ -1139,18 +1170,18 @@ expiresIn: "7d"
 
 accessToken.set({
   httpOnly: true,
-  secure: isProduction,      // true in prod
-  sameSite: isProduction ? 'strict' : 'lax',
-  maxAge: 15 * 60,           // 15 minutes
-  path: '/'
+  secure: isProduction, // true in prod
+  sameSite: isProduction ? "strict" : "lax",
+  maxAge: 15 * 60, // 15 minutes
+  path: "/",
 });
 
 refreshToken.set({
   httpOnly: true,
   secure: isProduction,
-  sameSite: isProduction ? 'strict' : 'lax',
-  maxAge: 7 * 24 * 60 * 60,  // 7 days
-  path: '/'
+  sameSite: isProduction ? "strict" : "lax",
+  maxAge: 7 * 24 * 60 * 60, // 7 days
+  path: "/",
 });
 ```
 
@@ -1323,11 +1354,11 @@ POST /match/available
 
 ### Payment Methods
 
-| Method | Flow | Confirmation |
-|--------|------|--------------|
-| CASH | Create PENDING → Driver collects → Confirm | Driver app |
-| CARD | Create PENDING → Gateway charge → Complete | Auto |
-| WALLET | Check balance → Deduct → Complete | Auto |
+| Method | Flow                                       | Confirmation |
+| ------ | ------------------------------------------ | ------------ |
+| CASH   | Create PENDING → Driver collects → Confirm | Driver app   |
+| CARD   | Create PENDING → Gateway charge → Complete | Auto         |
+| WALLET | Check balance → Deduct → Complete          | Auto         |
 
 ### Cash Payment Flow
 
@@ -1432,17 +1463,17 @@ async handleUserCreated(data: UserCreatedEvent) {
 
 ### Admin Service Modules
 
-| Module | Purpose | Database |
-|--------|---------|----------|
-| users | User management, status changes | auth-db |
-| trips | Trip queries, driver assignment | trip-db |
-| wallets | Wallet balance, withdrawals | trip-db |
-| vehicles | Vehicle CRUD | auth-db |
-| promos | Promo code management | admin-db |
-| settings | System configuration | admin-db |
-| complaints | Support tickets | admin-db |
-| notifications | Broadcast notifications | admin-db |
-| profile | Admin profile management | admin-db |
+| Module        | Purpose                         | Database |
+| ------------- | ------------------------------- | -------- |
+| users         | User management, status changes | auth-db  |
+| trips         | Trip queries, driver assignment | trip-db  |
+| wallets       | Wallet balance, withdrawals     | trip-db  |
+| vehicles      | Vehicle CRUD                    | auth-db  |
+| promos        | Promo code management           | admin-db |
+| settings      | System configuration            | admin-db |
+| complaints    | Support tickets                 | admin-db |
+| notifications | Broadcast notifications         | admin-db |
+| profile       | Admin profile management        | admin-db |
 
 ---
 
@@ -1517,21 +1548,21 @@ await responder.respond('user.suspend.request', async (data) => {
 
 ```typescript
 // Cluster
-import { createRedisCluster, createCache } from '@ain-rider/redis-client';
+import { createRedisCluster, createCache } from "@ain-rider/redis-client";
 
 const cluster = createRedisCluster({
-  nodes: ['localhost:6379', 'localhost:6380', 'localhost:6381'],
-  password: 'optional',
-  keyPrefix: 'my-service:'
+  nodes: ["localhost:6379", "localhost:6380", "localhost:6381"],
+  password: "optional",
+  keyPrefix: "my-service:",
 });
 
 const cache = createCache(cluster);
 
 // Cache operations
-await cache.set('key', { data: 'value' }, 300);  // 5 min TTL
-const data = await cache.get('key');
-await cache.del('key');
-await cache.increment('counter', 1);
+await cache.set("key", { data: "value" }, 300); // 5 min TTL
+const data = await cache.get("key");
+await cache.del("key");
+await cache.increment("counter", 1);
 ```
 
 ### shared-types Usage
@@ -1589,8 +1620,8 @@ JWT_EXPIRES_IN=15m
 
 # MinIO
 MINIO_ENDPOINT=localhost:9000
-MINIO_ACCESS_KEY=minioadmin
-MINIO_SECRET_KEY=minioadmin
+MINIO_ACCESS_KEY=ainrider
+MINIO_SECRET_KEY=ainrider-dev-secret
 MINIO_BUCKET=ain-rider
 
 # Node Environment
@@ -1708,15 +1739,15 @@ cd apps/nest/auth-service && pnpm run build
 
 ## Summary
 
-| Component | Count | Purpose |
-|-----------|-------|---------|
-| Services | 8 | Business logic & real-time |
-| Databases | 5 | Per-service isolation |
-| PgBouncer instances | 5 | Connection pooling |
-| Redis nodes | 6 | Cluster with replicas |
-| NATS subjects | 20+ | Event-driven communication |
-| API routes | 25+ | REST endpoints |
-| WebSocket channels | 4 | Real-time subscriptions |
+| Component           | Count | Purpose                    |
+| ------------------- | ----- | -------------------------- |
+| Services            | 8     | Business logic & real-time |
+| Databases           | 5     | Per-service isolation      |
+| PgBouncer instances | 5     | Connection pooling         |
+| Redis nodes         | 6     | Cluster with replicas      |
+| NATS subjects       | 20+   | Event-driven communication |
+| API routes          | 25+   | REST endpoints             |
+| WebSocket channels  | 4     | Real-time subscriptions    |
 
 **Key Architectural Decisions:**
 

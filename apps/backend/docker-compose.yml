@@ -36,8 +36,17 @@ services:
       POSTGRES_USER: ainrider
       POSTGRES_PASSWORD: password
       POSTGRES_DB: ainrider_auth # default DB; init.sql creates the rest
+      POSTGRES_INITDB_ARGS: --auth-local=scram-sha-256 --auth-host=scram-sha-256
+    # 5 databases each run a TimescaleDB scheduler; raise the worker pool so
+    # background jobs (retention, history) can always launch.
+    command: >
+      postgres
+      -c max_worker_processes=32
+      -c timescaledb.max_background_workers=24
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      # timescaledb-ha keeps PGDATA under /home/postgres/pgdata (not the
+      # stock /var/lib/postgresql/data); mounting elsewhere loses data on recreate.
+      - postgres_data:/home/postgres/pgdata
       - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
       - "5433:5432" # direct access for prisma db push / migrations
@@ -165,7 +174,7 @@ services:
     container_name: ain-rider-redis-1
     command: >
       redis-server
-      --cluster-enabled yes --cluster-config-file nodes.conf
+      --cluster-enabled yes --cluster-config-file nodes.conf --databases 1
       --cluster-node-timeout 5000 --appendonly yes
       --port 6379
       --cluster-announce-hostname ain-rider-redis-1
@@ -181,7 +190,7 @@ services:
     container_name: ain-rider-redis-2
     command: >
       redis-server
-      --cluster-enabled yes --cluster-config-file nodes.conf
+      --cluster-enabled yes --cluster-config-file nodes.conf --databases 1
       --cluster-node-timeout 5000 --appendonly yes
       --port 6379
       --cluster-announce-hostname ain-rider-redis-2
@@ -197,7 +206,7 @@ services:
     container_name: ain-rider-redis-3
     command: >
       redis-server
-      --cluster-enabled yes --cluster-config-file nodes.conf
+      --cluster-enabled yes --cluster-config-file nodes.conf --databases 1
       --cluster-node-timeout 5000 --appendonly yes
       --port 6379
       --cluster-announce-hostname ain-rider-redis-3
@@ -213,7 +222,7 @@ services:
     container_name: ain-rider-redis-4
     command: >
       redis-server
-      --cluster-enabled yes --cluster-config-file nodes.conf
+      --cluster-enabled yes --cluster-config-file nodes.conf --databases 1
       --cluster-node-timeout 5000 --appendonly yes
       --port 6379
       --cluster-announce-hostname ain-rider-redis-4
@@ -229,7 +238,7 @@ services:
     container_name: ain-rider-redis-5
     command: >
       redis-server
-      --cluster-enabled yes --cluster-config-file nodes.conf
+      --cluster-enabled yes --cluster-config-file nodes.conf --databases 1
       --cluster-node-timeout 5000 --appendonly yes
       --port 6379
       --cluster-announce-hostname ain-rider-redis-5
@@ -245,7 +254,7 @@ services:
     container_name: ain-rider-redis-6
     command: >
       redis-server
-      --cluster-enabled yes --cluster-config-file nodes.conf
+      --cluster-enabled yes --cluster-config-file nodes.conf --databases 1
       --cluster-node-timeout 5000 --appendonly yes
       --port 6379
       --cluster-announce-hostname ain-rider-redis-6
@@ -263,6 +272,7 @@ services:
       - "5540:5540" # expose correct UI port
     environment:
       - REDIS_INSIGHT_HTTP_PORT=5540 # ensure the app listens on 5540
+      - NODE_OPTIONS=--no-deprecation # silence upstream punycode DEP0040 noise
     volumes:
       - redisinsight_data:/data # persistent settings & saved connections
     networks:
@@ -274,6 +284,8 @@ services:
     container_name: ain-rider-redis-cluster-init
     command: >
       sh -c "sleep 5 &&
+      if redis-cli -h ain-rider-redis-1 cluster info | grep -q cluster_state:ok;
+      then echo 'redis cluster already initialised'; exit 0; fi &&
       redis-cli --cluster create
       ain-rider-redis-1:6379 ain-rider-redis-2:6379 ain-rider-redis-3:6379
       ain-rider-redis-4:6379 ain-rider-redis-5:6379 ain-rider-redis-6:6379
@@ -383,8 +395,8 @@ services:
     user: root
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_ROOT_USER: ainrider
+      MINIO_ROOT_PASSWORD: ainrider-dev-secret
     ports:
       - "9000:9000"
       - "9001:9001"
@@ -404,7 +416,7 @@ services:
         condition: service_healthy
     entrypoint: >
       sh -c "
-      mc alias set myminio http://minio:9000 minioadmin minioadmin &&
+      mc alias set myminio http://minio:9000 ainrider ainrider-dev-secret &&
       mc mb myminio/ain-rider --ignore-existing &&
       mc anonymous set download myminio/ain-rider"
     networks: [ain-rider-net]
